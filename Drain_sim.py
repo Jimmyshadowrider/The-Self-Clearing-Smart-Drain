@@ -2,7 +2,7 @@ import random
 import tkinter as tk
 
 # --- Window & Palette ---
-WIDTH, HEIGHT = 1280, 720
+WIDTH, HEIGHT = 1500, 800
 FPS = 60
 
 BG_SKY = "#182234"
@@ -91,7 +91,7 @@ class SmartDrainSimulation:
         return btn
 
     def create_buttons(self):
-        self.btn_old = self.make_button("1. Old Drain (T2-10)", lambda: self.set_mode(False))
+        self.btn_old = self.make_button("1. Old Drain", lambda: self.set_mode(False))
         self.btn_smart = self.make_button("2. Smart Upgrade", lambda: self.set_mode(True))
         self.btn_rain = self.make_button("R. Rain & Debris", self.toggle_rain)
         self.btn_tide = self.make_button("T. High Tide / Full Pipe", self.toggle_tide)
@@ -168,7 +168,7 @@ class SmartDrainSimulation:
         self.gutter_water = 0.15
         self.flow_rate = 0.85
         self.screen_blockage = 0.0
-        self.basket_fill = 0.45
+        self.basket_fill = 0.1
         self.main_pipe_level = 0.20
 
         # Actuator & maintenance states
@@ -223,7 +223,7 @@ class SmartDrainSimulation:
 
         if self.raining:
             self.spawn_timer += dt
-            if self.spawn_timer >= 0.45:
+            if self.spawn_timer >= 0.55:
                 self.spawn_timer = 0.0
                 kind = random.choice(["plastic", "leaf"])
                 self.debris_list.append(Debris(random.randint(140, 460), self.road_y - 8, kind))
@@ -248,7 +248,7 @@ class SmartDrainSimulation:
                 target_gutter = 0.35 if self.raining else 0.10
                 self.gutter_water += (target_gutter - self.gutter_water) * min(1.0, dt * 2.0)
                 self.state = "PASSIVE FLOW"
-                self.alert_msg = "Standard T2-10 drain (no telemetry or auto-cleaning)"
+                self.alert_msg = "Standard drain (no telemetry or auto-cleaning)"
                 self.alert_color = MUTED
         else:
             if self.is_basket_full() and self.state not in ("LIFTING", "EMPTYING", "LOWERING"):
@@ -261,7 +261,7 @@ class SmartDrainSimulation:
                 self.alert_color = WARN_AMBER
 
             elif self.state == "MONITORING":
-                if self.screen_blockage > 0.35 and self.gutter_water > 0.38:
+                if self.screen_blockage > 0.20 and self.gutter_water > 0.38:
                     if self.main_pipe_full:
                         self.state = "NO_SWEEP_ALERT"
                         self.alert_msg = "Main pipe FULL -> No sweep (save power), alert city!"
@@ -289,7 +289,7 @@ class SmartDrainSimulation:
                     self.alert_msg = "Main pipe FULL -> Pausing sweep & alerting city"
                     self.alert_color = ALERT_RED
                 else:
-                    self.comb_progress += self.comb_dir * dt * 0.95
+                    self.comb_progress += self.comb_dir * dt * 1.5
                     for d in on_screen:
                         if self.comb_dir == 1:
                             d.x += 130 * dt
@@ -297,7 +297,7 @@ class SmartDrainSimulation:
                             if d.x >= self.manhole_x + self.manhole_w - 55:
                                 d.caught_on_screen = False
                                 d.in_basket = True
-                                self.basket_fill = min(1.0, self.basket_fill + 0.12)
+                                self.basket_fill = min(1.0, self.basket_fill + 0.04)
                                 if self.is_basket_full():
                                     self.state = "BASKET_FULL"
                                     self.forecast_heavy_rain = False
@@ -318,7 +318,7 @@ class SmartDrainSimulation:
                 self.basket_lift = min(1.0, self.basket_lift + dt * 0.45)
                 if self.basket_lift >= 1.0:
                     self.state = "EMPTYING"
-                    self.maintenance_timer = 1.6
+                    self.maintenance_timer = 0.5
                     self.alert_msg = "Basket at footpath -> Worker emptying rubbish bag"
                     self.alert_color = OK_GREEN
 
@@ -415,7 +415,7 @@ class SmartDrainSimulation:
             )
 
         # Water inside manhole
-        manhole_water_h = int(max(12, self.flow_rate * 115 + self.main_pipe_level * 40))
+        manhole_water_h = int(max(12, self.flow_rate * 115 + self.main_pipe_level * 41))
         c.create_rectangle(
             self.manhole_x + 6,
             self.manhole_bot - 6 - manhole_water_h,
@@ -439,7 +439,7 @@ class SmartDrainSimulation:
             rail_x = self.manhole_x + self.manhole_w - 28
             c.create_line(rail_x, self.road_y - 24, rail_x, self.manhole_bot - 15, fill=MUTED, width=3)
 
-            basket_y = self.manhole_bot - 95 - self.basket_lift * 225
+            basket_y = self.manhole_bot - 170 - self.basket_lift * 225
             basket_x = self.manhole_x + self.manhole_w - 58
             basket_outline = BASKET_GREEN
             if self.is_basket_full():
@@ -513,6 +513,7 @@ class SmartDrainSimulation:
         for d in self.debris_list:
             color = DEBRIS_ORANGE if d.kind == "plastic" else DEBRIS_GREEN
             c.create_oval(d.x, d.y, d.x + d.w, d.y + d.h, fill=color, outline="")
+            
 
         # Rain
         if self.raining:
@@ -524,7 +525,7 @@ class SmartDrainSimulation:
         mode_label = (
             "SMART UPGRADE KIT (MANHOLE + SENSORS + WINCH)"
             if self.smart_mode
-            else "OLD DRAIN (THAI SHEET T2-10 FIXED GRATE)"
+            else "OLD DRAIN (THAI FIXED GRATE)"
         )
         c.create_text(20, 28, anchor="w", text=mode_label, fill=WHITE, font=("Arial", 15, "bold"))
 
