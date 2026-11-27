@@ -350,7 +350,7 @@ class SmartDrainSimulation:
         inlet_x = self.manhole_x - 35
         for d in self.debris_list:
             if d.in_basket:
-                basket_y = self.manhole_bot - 95 - self.basket_lift * 225
+                basket_y = self.manhole_bot - 155 - self.basket_lift * 225
                 d.x = self.manhole_x + self.manhole_w - 42 + random.randint(-8, 8)
                 d.y = basket_y + 20
             elif not d.caught_on_screen:
