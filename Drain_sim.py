@@ -2,7 +2,7 @@ import random
 import tkinter as tk
 
 # --- Window & Palette ---
-WIDTH, HEIGHT = 1500, 800
+WIDTH, HEIGHT = 1200, 800
 FPS = 60
 
 BG_SKY = "#182234"
@@ -169,7 +169,7 @@ class SmartDrainSimulation:
         self.flow_rate = 0.85
         self.screen_blockage = 0.0
         self.basket_fill = 0.1
-        self.main_pipe_level = 0.20
+        self.main_pipe_level = 0.10
 
         # Actuator & maintenance states
         self.state = "MONITORING"
@@ -240,7 +240,7 @@ class SmartDrainSimulation:
                 self.flow_rate = max(0.05, self.flow_rate - dt * 0.4)
                 self.gutter_water = min(1.0, self.gutter_water + dt * 0.22)
                 self.state = "FLOODING (UNDETECTED)"
-                self.alert_msg = "Old drain blocked/full -> Street flooding, no sensors!"
+                self.alert_msg = "Street flooding!"
                 self.alert_color = ALERT_RED
             else:
                 target_flow = 0.85 if self.raining else 0.25
@@ -248,7 +248,7 @@ class SmartDrainSimulation:
                 target_gutter = 0.35 if self.raining else 0.10
                 self.gutter_water += (target_gutter - self.gutter_water) * min(1.0, dt * 2.0)
                 self.state = "PASSIVE FLOW"
-                self.alert_msg = "Standard drain (no telemetry or auto-cleaning)"
+                self.alert_msg = "Standard drain"
                 self.alert_color = MUTED
         else:
             if self.is_basket_full() and self.state not in ("LIFTING", "EMPTYING", "LOWERING"):
@@ -292,8 +292,8 @@ class SmartDrainSimulation:
                     self.comb_progress += self.comb_dir * dt * 1.5
                     for d in on_screen:
                         if self.comb_dir == 1:
-                            d.x += 130 * dt
-                            d.y += 56 * dt
+                            d.x += 200 * dt
+                            d.y += 90 * dt
                             if d.x >= self.manhole_x + self.manhole_w - 55:
                                 d.caught_on_screen = False
                                 d.in_basket = True
@@ -324,7 +324,7 @@ class SmartDrainSimulation:
 
             elif self.state == "EMPTYING":
                 self.maintenance_timer -= dt
-                self.basket_fill = max(0.0, self.basket_fill - dt * 0.65)
+                self.basket_fill = max(0.0, self.basket_fill - dt * 2.1)
                 if self.maintenance_timer <= 0:
                     self.debris_list = [d for d in self.debris_list if not d.in_basket]
                     self.state = "LOWERING"
@@ -380,7 +380,7 @@ class SmartDrainSimulation:
         )
 
         # Gutter water pool
-        water_h = int(self.gutter_water * 42)
+        water_h = int(self.gutter_water * 30)
         if water_h > 2:
             c.create_rectangle(
                 120, self.road_y - 12 - water_h, self.manhole_x - 5, self.road_y - 12, fill=WATER_BLUE, outline=""
@@ -398,7 +398,7 @@ class SmartDrainSimulation:
         )
 
         # Main RC pipe
-        pipe_y = self.manhole_bot - 42
+        pipe_y = self.manhole_bot - 45
         px1 = self.manhole_x + self.manhole_w - 6
         px2 = px1 + 260
         c.create_rectangle(px1, pipe_y - 22, px2, pipe_y + 22, fill=CONCRETE_GREY, outline="")
@@ -415,7 +415,7 @@ class SmartDrainSimulation:
             )
 
         # Water inside manhole
-        manhole_water_h = int(max(12, self.flow_rate * 115 + self.main_pipe_level * 41))
+        manhole_water_h = int(max(12, self.flow_rate * 75 + self.main_pipe_level * 117))
         c.create_rectangle(
             self.manhole_x + 6,
             self.manhole_bot - 6 - manhole_water_h,
